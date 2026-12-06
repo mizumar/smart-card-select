@@ -30,7 +30,7 @@ test.describe("お気に入り機能 E2Eテスト", () => {
     await favoriteTab.click();
 
     // 抽出されたカードが1件表示されていること
-    const cardItems = page.locator(".space-y-2\\.5 > div");
+    const cardItems = page.getByTestId("card-item");
     await expect(cardItems).toHaveCount(1);
 
     // 5. お気に入りタブ内でハートを解除する

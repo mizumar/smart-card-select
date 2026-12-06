@@ -38,12 +38,29 @@ export const CardItem: React.FC<CardItemProps> = ({
   const isMaxReached = selectedIds.length >= 2 && !isCompared;
 
   // 上位1件のみ表示（展開で全件）
-  const visibleFeatures = isOpen ? card.features : card.features.slice(0, 1);
-  const hiddenFeaturesCount = card.features.length - 1;
+  const mobileVisibleFeatures = isOpen
+    ? card.features
+    : card.features.slice(0, 1);
+  const hiddenFeaturesCount = Math.max(card.features.length - 1, 0);
   const visibleTags = card.tags.slice(0, 2);
 
   return (
-    <div className="w-full bg-white rounded-2xl border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-all p-3 mb-2.5 relative overflow-hidden">
+    <div
+      className="
+    w-full
+    bg-white
+    rounded-2xl
+    border border-slate-100
+    shadow-[0_2px_10px_rgba(0,0,0,0.03)]
+    hover:shadow-[0_4px_14px_rgba(0,0,0,0.06)]
+    transition-all
+    p-3 lg:p-4
+    mb-2.5 lg:mb-0
+    relative
+    overflow-hidden
+  "
+      data-testid="card-item"
+    >
       {/* 1. ヘッダー：バッジ / タグ / お気に入り ＋ 比較ボタン */}
       <div className="flex items-center justify-between mb-2 gap-1.5">
         <div className="flex items-center gap-1.5 overflow-hidden truncate">
@@ -95,11 +112,10 @@ export const CardItem: React.FC<CardItemProps> = ({
           </div>
         </div>
       </div>
-
       {/* 2. メインレイアウト：左（画像 ＋ スペック） / 右（タイトル ＋ CTAボタン） */}
       <div className="flex gap-3 items-start mb-2">
         {/* 左側：画像サイズは極力維持（w-28〜w-32） */}
-        <div className="w-28 sm:w-32 shrink-0 flex flex-col items-center">
+        <div className="w-28 sm:w-32 lg:w-36 xl:w-40 shrink-0 flex flex-col items-center">
           {card.imageUrl ? (
             <div className="w-full flex items-center justify-center py-0.5">
               <img
@@ -134,7 +150,7 @@ export const CardItem: React.FC<CardItemProps> = ({
         {/* 右側：タイトル ＋ スペック数値 ＋ 右横にキュッと配置したCTA */}
         <div className="flex-1 min-w-0 flex flex-col justify-between self-stretch">
           <div>
-            <h3 className="font-bold text-xs sm:text-sm text-slate-900 truncate tracking-tight mb-0.5">
+            <h3 className="font-bold text-xs sm:text-sm lg:text-base text-slate-900 truncate tracking-tight mb-0.5">
               {card.name}
             </h3>
 
@@ -187,28 +203,36 @@ export const CardItem: React.FC<CardItemProps> = ({
           </div>
         </div>
       </div>
-
       {/* 3. 洗練されたコンパクトな機能・特徴表示（ダサい黄色枠を撤去） */}
-      <div className="bg-slate-50/80 px-2.5 py-1.5 rounded-lg border border-slate-100/80 mb-1.5">
-        <ul className="text-[10.5px] text-slate-600 space-y-1">
-          {visibleFeatures.map((feature, idx) => (
+      {/* 特徴 */}
+      <div className="bg-slate-50/80 px-2.5 py-1.5 lg:px-3 lg:py-2 rounded-lg border border-slate-100/80 mb-1.5 lg:mb-2">
+        <ul
+          data-testid="card-features"
+          className="text-[10.5px] lg:text-xs text-slate-600 space-y-1.5"
+        >
+          {card.features.map((feature, index) => (
             <li
-              key={idx}
-              className="flex items-center gap-1.5 leading-tight truncate"
+              key={index}
+              className={`
+          flex items-start gap-1.5
+          ${index > 0 && !isOpen ? "hidden lg:flex" : ""}
+        `}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
-              <span className="font-medium text-slate-700 truncate">
-                {feature}
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="mt-0.75 w-1 h-1 rounded-full bg-blue-500 shrink-0" />
+                <span className="font-medium text-slate-700 truncate">
+                  {feature}
+                </span>
+              </div>
             </li>
           ))}
         </ul>
       </div>
-
-      {/* 4. 開閉トグルボタン */}
+      {/* 4. 開閉トグルボタン：スマホのみ */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full text-[9.5px] font-medium text-slate-400 hover:text-slate-600 flex items-center justify-center gap-0.5 pt-0.5 transition-colors"
+        data-testid="card-details-toggle"
+        className="w-full text-[9.5px] font-medium text-slate-400 hover:text-slate-600 flex items-center justify-center gap-0.5 pt-0.5 transition-colors lg:hidden"
       >
         <span>
           {isOpen
@@ -223,42 +247,46 @@ export const CardItem: React.FC<CardItemProps> = ({
           <ChevronDown className="w-2.5 h-2.5" />
         )}
       </button>
-
-      {/* 5. 開閉エリア */}
-      {isOpen && (
-        <div className="mt-2 pt-2 border-t border-slate-100 text-[10px] space-y-1.5 text-slate-600 bg-slate-50/50 -mx-3 -mb-3 p-3 rounded-b-2xl">
-          <div className="flex items-start gap-1">
-            <span className="font-bold text-slate-700 shrink-0">
-              基本還元率:
-            </span>
-            <span>{card.baseReturnRate}</span>
-          </div>
-          <div className="flex items-start gap-1">
-            <ShieldCheck className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
-            <span className="font-bold text-slate-700 shrink-0">付帯保険:</span>
-            <span>{card.details.insurance}</span>
-          </div>
-          <div>
-            <span className="font-bold text-slate-700 block mb-0.5">
-              電子マネー対応:
-            </span>
-            <div className="flex flex-wrap gap-1">
-              {card.details.electronicMoney.map((em) => (
-                <span
-                  key={em}
-                  className="bg-white border border-slate-200 px-1.5 py-0.5 rounded text-[9px] text-slate-500"
-                >
-                  {em}
-                </span>
-              ))}
-            </div>
-          </div>
-          <CalloutNotice
-            title="※ ご注意・注釈事項"
-            items={card.calloutNotices}
-          />
+      {/* 5. 詳細エリア */}
+      <div
+        data-testid="card-details"
+        className={`
+    mt-2 pt-2 border-t border-slate-100 text-[10px]
+    space-y-1.5 text-slate-600 bg-slate-50/50
+    -mx-3 -mb-3 p-3 rounded-b-2xl
+    ${isOpen ? "block" : "hidden"}
+    lg:block
+  `}
+      >
+        <div className="flex items-start gap-1">
+          <span className="font-bold text-slate-700 shrink-0">基本還元率:</span>
+          <span>{card.baseReturnRate}</span>
         </div>
-      )}
+
+        <div className="flex items-start gap-1">
+          <ShieldCheck className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
+          <span className="font-bold text-slate-700 shrink-0">付帯保険:</span>
+          <span>{card.details.insurance}</span>
+        </div>
+
+        <div>
+          <span className="font-bold text-slate-700 block mb-0.5">
+            電子マネー対応:
+          </span>
+          <div className="flex flex-wrap gap-1">
+            {card.details.electronicMoney.map((em) => (
+              <span
+                key={em}
+                className="bg-white border border-slate-200 px-1.5 py-0.5 rounded text-[9px] text-slate-500"
+              >
+                {em}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <CalloutNotice title="※ ご注意・注釈事項" items={card.calloutNotices} />
+      </div>
     </div>
   );
 };

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronLeft, Menu, HelpCircle } from "lucide-react"; // HelpCircle を追加
+import { ChevronLeft, Menu, HelpCircle, Heart } from "lucide-react"; // HelpCircle を追加
 import { HeaderDrawer } from "./HeaderDrawer";
 import { HelpDrawer } from "./HelpDrawer"; // 追加
 
@@ -80,6 +80,14 @@ export function Header() {
             >
               <HelpCircle className="h-5 w-5" />
             </button>
+            {/*  お気に入りページボタン（ハンバーガーボタンの左隣） */}
+            <Link
+              href="/favorite"
+              aria-label="お気に入りページへ"
+              className="p-1.5 text-muted-foreground hover:text-foreground rounded-md hover:bg-slate-100 transition-colors"
+            >
+              <Heart className="h-5 w-5" />
+            </Link>
 
             {/* ハンバーガーボタン */}
             <button
