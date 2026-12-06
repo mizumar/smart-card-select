@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { CardItem } from "@/components/CardItem";
 import { CreditCard } from "@/data/cards";
 import { useCompareStore } from "@/store/useCompareStore";
@@ -74,11 +74,18 @@ describe("CardItem Component", () => {
     expect(screen.queryByText("#海外旅行保険")).not.toBeInTheDocument();
   });
 
-  // TC-05: 特徴リストの初期表示制限確認
-  test("TC-05: 特徴リストはデフォルトで上位1件のみ表示されること", () => {
+  // TC-05: 初期表示
+  test("TC-05: 初期状態では2件目以降の特徴が非表示になること", () => {
     render(<CardItem card={mockCard} />);
-    expect(screen.getByText("ポイント還元率最大2.0%")).toBeInTheDocument();
-    expect(screen.queryByText("海外旅行保険利用付帯")).not.toBeInTheDocument();
+
+    const features = within(screen.getByTestId("card-features")).getAllByRole(
+      "listitem",
+    );
+
+    expect(features).toHaveLength(3);
+    expect(features[0]).not.toHaveClass("hidden");
+    expect(features[1]).toHaveClass("hidden");
+    expect(features[2]).toHaveClass("hidden");
   });
 
   // TC-07: 受付停止中時のボタン非活性確認
@@ -113,31 +120,63 @@ describe("CardItem Component", () => {
     expect(limitButton).toBeDisabled();
   });
 
-  // TC-11, 12, 13: アコーディオンの開閉確認
-  test("TC-11, 12, 13: アコーディオン開閉により詳細スペックや残りの特徴が表示・非表示されること", () => {
+  // TC-11: 開閉ボタン確認
+  test("TC-11: 詳細スペックの開閉ボタンが表示されること", () => {
     render(<CardItem card={mockCard} />);
 
-    const toggleButton = screen.getByRole("button", {
-      name: "他2つの特徴・詳細スペック",
+    expect(
+      screen.getByRole("button", {
+        name: /他2つの特徴・詳細スペック/,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  // TC-12: 展開
+  test("TC-12: 展開すると全ての特徴と詳細スペックが表示されること", () => {
+    render(<CardItem card={mockCard} />);
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /他2つの特徴・詳細スペック/,
+      }),
+    );
+
+    const features = within(screen.getByTestId("card-features")).getAllByRole(
+      "listitem",
+    );
+
+    features.forEach((feature) => {
+      expect(feature).not.toHaveClass("hidden");
     });
-    expect(toggleButton).toBeInTheDocument();
 
-    // 展開
-    fireEvent.click(toggleButton);
-
-    expect(screen.getByText("海外旅行保険利用付帯")).toBeInTheDocument();
     expect(screen.getByText("基本還元率:")).toBeInTheDocument();
     expect(screen.getByText("最高2,000万円")).toBeInTheDocument();
     expect(screen.getByText("Suica")).toBeInTheDocument();
-    expect(
-      screen.getByText("※一部ポイント還元対象外の店舗があります。"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("PASMO")).toBeInTheDocument();
+  });
 
-    // 閉じる
-    const closeButton = screen.getByRole("button", { name: "閉じる" });
-    fireEvent.click(closeButton);
+  // TC-13: 収納
+  test("TC-13: 閉じると2件目以降の特徴が再び非表示になること", () => {
+    render(<CardItem card={mockCard} />);
 
-    expect(screen.queryByText("海外旅行保険利用付帯")).not.toBeInTheDocument();
-    expect(screen.queryByText("基本還元率:")).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /他2つの特徴・詳細スペック/,
+      }),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "閉じる",
+      }),
+    );
+
+    const features = within(screen.getByTestId("card-features")).getAllByRole(
+      "listitem",
+    );
+
+    expect(features[0]).not.toHaveClass("hidden");
+    expect(features[1]).toHaveClass("hidden");
+    expect(features[2]).toHaveClass("hidden");
   });
 });

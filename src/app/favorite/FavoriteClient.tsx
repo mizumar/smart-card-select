@@ -41,9 +41,11 @@ export default function FavoriteClient() {
           </div>
         ) : (
           /* カード一覧 */
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 items-start">
+          <div className="columns-1 sm:columns-2 lg:columns-2 gap-5">
             {favoriteCards.map((card) => (
-              <CardItem key={card.id} card={card} />
+              <div key={card.id} className="break-inside-avoid mb-5">
+                <CardItem card={card} />
+              </div>
             ))}
           </div>
         )}
