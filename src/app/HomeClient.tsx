@@ -267,7 +267,7 @@ export default function HomeClient() {
         ) : (
           /* カード一覧 */
           <div className="columns-1 sm:columns-2 lg:columns-2 gap-5">
-            {filteredCards.map((card) => (
+            {displayedCards.map((card) => (
               <div key={card.id} className="break-inside-avoid mb-5">
                 <CardItem card={card} />
               </div>
