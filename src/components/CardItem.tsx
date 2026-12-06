@@ -43,7 +43,9 @@ export const CardItem: React.FC<CardItemProps> = ({
   const visibleTags = card.tags.slice(0, 2);
 
   return (
-    <div className="w-full bg-white rounded-2xl border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-all p-3 mb-2.5 relative overflow-hidden">
+    <div
+      data-testid="card-item"
+    >
       {/* 1. ヘッダー：バッジ / タグ / お気に入り ＋ 比較ボタン */}
       <div className="flex items-center justify-between mb-2 gap-1.5">
         <div className="flex items-center gap-1.5 overflow-hidden truncate">

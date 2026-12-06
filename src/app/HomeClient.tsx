@@ -13,6 +13,7 @@ import { SearchInput } from "@/components/SearchInput";
 import { getAllFeatureArticles } from "@/lib/feature-articles";
 import { FeatureSection } from "@/components/features";
 import { useSearchParams, useRouter } from "next/navigation";
+import { getFavoriteCards } from "@/lib/favorite-cards";
 
 const FILTER_TAGS = [
   "すべて",
@@ -61,26 +62,24 @@ export default function HomeClient() {
 
   // 1. フィルター処理（タグ絞り込み ＋ お気に入り絞り込み ＋ キーワード検索）
   const filteredCards = useMemo(() => {
-    return cards.filter((card) => {
-      // タグフィルターの判定
+    const targetCards = showOnlyFavorites
+      ? getFavoriteCards(cards, favoriteIds)
+      : cards;
+
+    return targetCards.filter((card) => {
       const matchesTag =
         selectedFilter === "すべて" || card.tags.includes(selectedFilter);
 
-      // お気に入りフィルターの判定
-      const matchesFavorite = showOnlyFavorites
-        ? favoriteIds.includes(card.id)
-        : true;
-
-      // 検索キーワードの判定（カード名 または タグに含まれているか）
       const query = searchQuery.trim().toLowerCase();
+
       const matchesSearch =
         query === "" ||
         card.name.toLowerCase().includes(query) ||
         card.tags.some((tag) => tag.toLowerCase().includes(query));
 
-      return matchesTag && matchesFavorite && matchesSearch;
+      return matchesTag && matchesSearch;
     });
-  }, [cards, selectedFilter, showOnlyFavorites, favoriteIds, searchQuery]);
+  }, [showOnlyFavorites, favoriteIds, selectedFilter, searchQuery]);
 
   // 2. ソート処理（絞り込まれた結果をソートする）
   const displayedCards = useMemo(() => {
